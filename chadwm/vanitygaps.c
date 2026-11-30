@@ -799,3 +799,44 @@ tile(Monitor *m)
 			sy += HEIGHT(c) + ih;
 		}
 }
+
+/*
+ * Columns layout: every tiled client side by side, full height.
+ * Widths follow cfact (all 1.0 by default, so columns are exactly equal);
+ * leftover pixels from integer division go into the gaps, not the windows.
+ */
+static void
+col(Monitor *m)
+{
+	unsigned int i, n;
+	int oh, ov, ih, iv;
+	int x, y, w, h, tw, used, rest;
+	float cfacts = 0;
+	Client *c;
+
+	getgaps(m, &oh, &ov, &ih, &iv, &n);
+	if (n == 0)
+		return;
+
+	for (c = nexttiled(m->clients); c; c = nexttiled(c->next))
+		cfacts += c->cfact;
+
+	x = m->wx + ov;
+	y = m->wy + oh;
+	h = m->wh - 2*oh;
+	tw = m->ww - 2*ov - iv * (n - 1);
+
+	used = 0;
+	for (c = nexttiled(m->clients); c; c = nexttiled(c->next))
+		used += (int)(tw * (c->cfact / cfacts));
+	rest = tw - used;
+
+	for (i = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), i++) {
+		w = tw * (c->cfact / cfacts);
+		resize(c, x, y, w - (2*c->bw), h - (2*c->bw), 0);
+		x += w + iv;
+		/* spread leftover pixels across the gaps, one each */
+		if (n > 1 && i < n - 1)
+			x += rest / (n - 1) + (i < rest % (n - 1) ? 1 : 0);
+	}
+}

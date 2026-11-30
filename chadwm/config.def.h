@@ -107,7 +107,8 @@ static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen win
 
 static const Layout layouts[] = {
     /* symbol     arrange function */
-    { "[]=",      tile },    /* first entry is default */
+    { "|||",      col },     /* first entry is default: equal-width columns */
+    { "[]=",      tile },
     { "[M]",      monocle },
     { "[@]",      spiral },
     { "[\\]",     dwindle },
@@ -212,10 +213,11 @@ static const Key keys[] = {
 
     // layout
     { MODKEY,                           XK_t,       setlayout,      {.v = &layouts[0]} },
-    { MODKEY|ShiftMask,                 XK_f,       setlayout,      {.v = &layouts[1]} },
-    { MODKEY,                           XK_m,       setlayout,      {.v = &layouts[2]} },
-    { MODKEY|ControlMask,               XK_g,       setlayout,      {.v = &layouts[10]} },
-    { MODKEY|ControlMask|ShiftMask,     XK_t,       setlayout,      {.v = &layouts[13]} },
+    { MODKEY|ShiftMask,                 XK_t,       setlayout,      {.v = &layouts[1]} },
+    { MODKEY|ShiftMask,                 XK_f,       setlayout,      {.v = &layouts[2]} },
+    { MODKEY,                           XK_m,       setlayout,      {.v = &layouts[3]} },
+    { MODKEY|ControlMask,               XK_g,       setlayout,      {.v = &layouts[11]} },
+    { MODKEY|ControlMask|ShiftMask,     XK_t,       setlayout,      {.v = &layouts[14]} },
     { MODKEY,                           XK_space,   setlayout,      {0} },
     { MODKEY|ControlMask,               XK_comma,   cyclelayout,    {.i = -1 } },
     { MODKEY|ControlMask,               XK_period,  cyclelayout,    {.i = +1 } },
@@ -260,7 +262,7 @@ static const Key keys[] = {
 static const Button buttons[] = {
     /* click                event mask      button          function        argument */
     { ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
-    { ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[2]} },
+    { ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[3]} },
     { ClkWinTitle,          0,              Button2,        zoom,           {0} },
     { ClkStatusText,        0,              Button2,        spawn,          SHCMD("st") },
 
