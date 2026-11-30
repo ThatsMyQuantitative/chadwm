@@ -779,6 +779,12 @@ tile(Monitor *m)
 	if (m->nmaster && n > m->nmaster) {
 		sw = (mw - iv) * (1 - m->mfact);
 		mw = mw - iv - sw;
+		/* at a 50/50 split make both columns exactly the same width:
+		 * any odd leftover pixel goes into the centre gap instead */
+		if (m->mfact > 0.499 && m->mfact < 0.501 && mw != sw) {
+			iv += mw - sw;
+			mw = sw;
+		}
 		sx = mx + mw + iv;
 	}
 
