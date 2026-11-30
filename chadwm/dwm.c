@@ -237,6 +237,7 @@ static int applysizehints(Client *c, int *x, int *y, int *w, int *h,
 static void arrange(Monitor *m);
 static void arrangemon(Monitor *m);
 static void attach(Client *c);
+static void attachfront(Client *c);
 static void attachstack(Client *c);
 static void buttonpress(XEvent *e);
 static void checkotherwm(void);
@@ -594,14 +595,19 @@ void arrangemon(Monitor *m) {
     m->lt[m->sellt]->arrange(m);
 }
 
+void attachfront(Client *c) {
+  c->next = c->mon->clients;
+  c->mon->clients = c;
+}
+
 void attach(Client *c) {
   if(new_window_attach_on_end){
     Client**tmp = &c->mon->clients;
     while(*tmp)tmp = &(*tmp)->next;
+    c->next = NULL;
     *tmp = c;
   }else{
-    c->next = c->mon->clients;
-    c->mon->clients = c;
+    attachfront(c);
   }
 }
 
@@ -2387,7 +2393,7 @@ placemouse(const Arg *arg)
 
 				if (attachmode) {
 					if (r == r->mon->clients)
-						attach(c);
+						attachfront(c);
 					else {
 						for (at = r->mon->clients; at->next != r; at = at->next);
 						c->next = at->next;
@@ -2429,7 +2435,7 @@ placemouse(const Arg *arg)
 
 void pop(Client *c) {
   detach(c);
-  attach(c);
+  attachfront(c);
   focus(c);
   arrange(c->mon);
 }
