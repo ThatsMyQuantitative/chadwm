@@ -6,8 +6,8 @@
 static const unsigned int borderpx  = 3;        /* border pixel of windows */
 static const unsigned int default_border = 3;   /* to switch back to default border after dynamic border resizing via keybinds */
 static const unsigned int snap      = 32;       /* snap pixel */
-static const unsigned int gappih    = 50;       /* horiz inner gap between windows */
-static const unsigned int gappiv    = 50;       /* vert inner gap between windows */
+static const unsigned int gappih    = 25;       /* horiz inner gap between windows */
+static const unsigned int gappiv    = 25;       /* vert inner gap between windows */
 static const unsigned int gappoh    = 50;       /* horiz outer gap between windows and screen edge */
 static const unsigned int gappov    = 50;       /* vert outer gap between windows and screen edge */
 static const int smartgaps          = 0;        /* 1 means no outer gap when there is only one window */
