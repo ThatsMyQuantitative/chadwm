@@ -802,24 +802,36 @@ tile(Monitor *m)
 
 /*
  * Columns layout: every tiled client side by side, full height.
- * Widths follow cfact (all 1.0 by default, so columns are exactly equal);
- * leftover pixels from integer division go into the gaps, not the windows.
+ * Widths follow cfact (all 1.0 by default) and the master column(s) are
+ * additionally scaled by mfact: at the default mfact of 0.5 every column is
+ * exactly equal, and setmfact/dragmfact (Mod+h/l, Ctrl+drag) grow or shrink
+ * the master column(s) relative to the rest. With two windows the master
+ * takes exactly mfact of the width, as in tile.
+ * Leftover pixels from integer division go into the gaps, not the windows.
  */
+static float
+colweight(Monitor *m, Client *c, unsigned int i, unsigned int n)
+{
+	if (m->nmaster && n > m->nmaster && i < m->nmaster)
+		return c->cfact * (m->mfact / (1 - m->mfact));
+	return c->cfact;
+}
+
 static void
 col(Monitor *m)
 {
 	unsigned int i, n;
 	int oh, ov, ih, iv;
 	int x, y, w, h, tw, used, rest;
-	float cfacts = 0;
+	float wsum = 0;
 	Client *c;
 
 	getgaps(m, &oh, &ov, &ih, &iv, &n);
 	if (n == 0)
 		return;
 
-	for (c = nexttiled(m->clients); c; c = nexttiled(c->next))
-		cfacts += c->cfact;
+	for (i = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), i++)
+		wsum += colweight(m, c, i, n);
 
 	x = m->wx + ov;
 	y = m->wy + oh;
@@ -827,12 +839,12 @@ col(Monitor *m)
 	tw = m->ww - 2*ov - iv * (n - 1);
 
 	used = 0;
-	for (c = nexttiled(m->clients); c; c = nexttiled(c->next))
-		used += (int)(tw * (c->cfact / cfacts));
+	for (i = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), i++)
+		used += (int)(tw * (colweight(m, c, i, n) / wsum));
 	rest = tw - used;
 
 	for (i = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), i++) {
-		w = tw * (c->cfact / cfacts);
+		w = tw * (colweight(m, c, i, n) / wsum);
 		resize(c, x, y, w - (2*c->bw), h - (2*c->bw), 0);
 		x += w + iv;
 		/* spread leftover pixels across the gaps, one each */
