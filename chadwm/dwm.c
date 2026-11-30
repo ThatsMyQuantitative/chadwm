@@ -239,6 +239,7 @@ static void arrangemon(Monitor *m);
 static void attach(Client *c);
 static void attachfront(Client *c);
 static void attachstack(Client *c);
+static void equalize(Client *c);
 static void buttonpress(XEvent *e);
 static void checkotherwm(void);
 static void cleanup(void);
@@ -2036,6 +2037,26 @@ void killclient(const Arg *arg) {
   }
 }
 
+/* A new tiled window resets the split on the tag(s) it lands on, so every
+ * window gets an equal share again no matter how columns were resized
+ * before: mfact goes back to the config default and all cfacts to 1.0. */
+void equalize(Client *c) {
+  Monitor *m = c->mon;
+  Client *t;
+  unsigned int i;
+
+  if (c->isfloating)
+    return;
+  for (i = 0; i < LENGTH(tags); i++)
+    if (c->tags & (1 << i))
+      m->pertag->mfacts[i + 1] = mfact;
+  if (c->tags & m->tagset[m->seltags])
+    m->mfact = m->pertag->mfacts[m->pertag->curtag] = mfact;
+  for (t = m->clients; t; t = t->next)
+    if (t->tags & c->tags)
+      t->cfact = 1.0;
+}
+
 void manage(Window w, XWindowAttributes *wa) {
   Client *c, *t = NULL;
   Window trans = None;
@@ -2108,6 +2129,7 @@ void manage(Window w, XWindowAttributes *wa) {
 	  c->isfloating = c->oldstate = trans != None || c->isfixed;
   if (c->isfloating)
     XRaiseWindow(dpy, c->win);
+  equalize(c);
   attach(c);
   attachstack(c);
   XChangeProperty(dpy, root, netatom[NetClientList], XA_WINDOW, 32,
